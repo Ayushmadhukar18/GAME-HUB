@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hit Hamster — GameHub</title>
+<style>
+:root{--bg:#0b1220;--hole:#0f1724;--accent:#facc15;}
+body{
+  margin:0;
+  font-family:Inter,system-ui,Arial;
+  color:#e6eef8;
+  background:linear-gradient(180deg,#071025 0%,#081426 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+}
+.container{text-align:center;width:320px;}
+h1{margin-bottom:12px;}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:16px;
+}
+.hole{
+  position:relative;
+  width:90px;
+  height:90px;
+  background:var(--hole);
+  border-radius:50%;
+  overflow:hidden;
+}
+.hamster{
+  position:absolute;
+  bottom:6px;
+  left:50%;
+  transform:translateX(-50%);
+  width:80px;
+  height:80px;
+  border-radius:50%;
+  background:var(--accent);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  cursor:pointer;
+}
+.controls{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  margin-top:12px;
+}
+button{
+  padding:8px 12px;
+  border-radius:8px;
+  border:none;
+  background:#0b2133;
+  color:#e6eef8;
+  cursor:pointer;
+}
+.score, .timer{margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Hit Hamster 🐹</h1>
+  <div class="controls">
+    <button id="start">Start</button>
+    <button id="stop">Stop</button>
+  </div>
+  <div class="score">Score: <span id="score">0</span></div>
+  <div class="timer">Time: <span id="time">30</span>s</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+//  Variables 
+const grid = document.getElementById('grid');
+const scoreEl = document.getElementById('score');
+const timeEl = document.getElementById('time');
+const startBtn = document.getElementById('start');
+const stopBtn = document.getElementById('stop');
+
+let score = 0;
+let intervalId = null;
+let timerId = null;
+let activeIndex = null; // stores abhi hamster kis hole me h 
+let timeLeft = 30;
+
+//     Create 9 holes 
+for (let i = 0; i < 9; i++) {
+  const hole = document.createElement('div');
+  hole.className = 'hole';
+  hole.dataset.index = i;
+  grid.appendChild(hole);
+}
+
+//     Show Hamster
+function showHamster() {
+  // remove previous hamster
+  if (activeIndex !== null) {
+    const prev = grid.querySelector(`[data-index='${activeIndex}'] .hamster`);
+    if (prev) prev.remove();
+  }
+
+  // choose random hole
+  const idx = Math.floor(Math.random() * 9);
+  activeIndex = idx;
+  const hole = grid.querySelector(`[data-index='${idx}']`);
+
+  const ham = document.createElement('div');
+  ham.className = 'hamster';
+  ham.textContent = '🐹';
+  ham.addEventListener('click', () => {
+    score += 1;
+    scoreEl.textContent = score;
+    ham.remove();
+    activeIndex = null;
+  });
+
+  hole.appendChild(ham);
+
+  // time delay
+  setTimeout(() => {
+    if (ham.parentNode) ham.remove();
+    activeIndex = null;
+  }, 800);
+}
+
+//  Start & Stop 
+function startGame() {
+  if (intervalId) return; // already running
+  score = 0;
+  scoreEl.textContent = score;
+  timeLeft = 30;
+  timeEl.textContent = timeLeft;
+
+  intervalId = setInterval(showHamster, 1000);
+  showHamster();
+
+  // start countdown timer
+  timerId = setInterval(() => {
+    timeLeft -= 1;
+    timeEl.textContent = timeLeft;
+    if (timeLeft <= 0) {
+      stopGame();
+      alert(`⏰ Time's up! Your final score: ${score}`);
+    }
+  }, 1000);
+}
+
+function stopGame() {
+  clearInterval(intervalId);
+  clearInterval(timerId);
+  intervalId = null;
+  timerId = null;
+
+  if (activeIndex !== null) {
+    const prev = grid.querySelector(`[data-index='${activeIndex}'] .hamster`);
+    if (prev) prev.remove();
+  }
+  activeIndex = null;
+}
+
+// ---------- Button Events ----------
+startBtn.addEventListener('click', startGame);
+stopBtn.addEventListener('click', stopGame);
+</script>
+</body>
+</html>
+

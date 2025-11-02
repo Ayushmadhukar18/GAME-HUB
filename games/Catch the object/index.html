@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Catch the Falling Objects — GameHub</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --accent: #facc15;
+  }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(180deg, #071025, #081426);
+    color: #e6eef8;
+    font-family: "Inter", system-ui, Arial;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+  }
+
+  canvas {
+    background: #0f1724;
+    border: 3px solid var(--accent);
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.3);
+  }
+
+  .info {
+    margin-top: 10px;
+    font-size: 18px;
+    display: flex;
+    gap: 20px;
+  }
+
+  button {
+    margin-top: 12px;
+    padding: 8px 14px;
+    background: #0b2133;
+    color: #e6eef8;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  button:hover {
+    background: #133b54;
+  }
+</style>
+</head>
+<body>
+  <h1>🍎 Catch the Falling Objects</h1>
+  <canvas id="game" width="400" height="500"></canvas>
+  <div class="info">
+    <div>🏆 Score: <span id="score">0</span></div>
+    <div>❤️ Lives: <span id="lives">3</span></div>
+  </div>
+  <button id="restart">Restart</button>
+
+<script>
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  // Basket properties
+  const basketWidth = 80;
+  const basketHeight = 20;
+  const basketY = canvas.height - basketHeight - 10;
+
+  // Game variables
+  let basketX;
+  let score;
+  let lives;
+  let currentObject = null;
+  let speed;
+  let isGameOver;
+  let gameFrame;
+
+  // Object types with different points
+  const items = [
+    { emoji: "🍎", points: 1 },
+    { emoji: "🍒", points: 2 },
+    { emoji: "💎", points: 3 },
+    { emoji: "🍋", points: 1 },
+    { emoji: "🍉", points: 2 },
+  ];
+
+  // Initialize game
+  function initGame() {
+    basketX = canvas.width / 2 - basketWidth / 2;
+    score = 0;
+    lives = 3;
+    speed = 2;
+    isGameOver = false;
+
+    currentObject = createObject();
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("lives").textContent = lives;
+
+    cancelAnimationFrame(gameFrame);
+    gameLoop();
+  }
+
+  // Basket movement
+  document.addEventListener("keydown", (e) => {
+    const moveSpeed = 25;
+    if (e.key === "ArrowLeft" && basketX > 0) basketX -= moveSpeed;
+    if (e.key === "ArrowRight" && basketX < canvas.width - basketWidth)
+      basketX += moveSpeed;
+  });
+
+  // Create one falling object
+  function createObject() {
+    const randomItem = items[Math.floor(Math.random() * items.length)];
+    const x = Math.random() * (canvas.width - 24);
+    return { x, y: 0, emoji: randomItem.emoji, points: randomItem.points };
+  }
+
+  // Draw basket
+  function drawBasket() {
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(basketX, basketY, basketWidth, basketHeight);
+  }
+
+  // Draw object
+  function drawObject(obj) {
+    ctx.font = "28px Arial";
+    ctx.fillText(obj.emoji, obj.x, obj.y);
+  }
+
+  // Update object position and handle collisions
+  function updateObject() {
+    if (!currentObject) return;
+
+    currentObject.y += speed;
+
+    // Collision (catch)
+    if (
+      currentObject.y + 24 >= basketY &&
+      currentObject.x + 20 > basketX &&
+      currentObject.x < basketX + basketWidth
+    ) {
+      score += currentObject.points;
+      document.getElementById("score").textContent = score;
+
+      // Difficulty rises slowly
+      if (score % 10 === 0 && speed < 7) speed += 0.4;
+
+      currentObject = createObject();
+    }
+
+    // Missed object
+    if (currentObject.y > canvas.height) {
+      lives--;
+      document.getElementById("lives").textContent = lives;
+
+      if (lives <= 0) {
+        gameOver();
+      } else {
+        currentObject = createObject();
+      }
+    }
+  }
+
+  // Game Over
+  function gameOver() {
+    isGameOver = true;
+    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#facc15";
+    ctx.font = "28px Inter";
+    ctx.fillText("💀 Game Over!", 120, 240);
+    ctx.font = "20px Inter";
+    ctx.fillText(`Final Score: ${score}`, 145, 280);
+  }
+
+  // Game loop
+  function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!isGameOver) {
+      drawBasket();
+      drawObject(currentObject);
+      updateObject();
+      gameFrame = requestAnimationFrame(gameLoop);
+    }
+  }
+
+  // Restart button
+  document.getElementById("restart").addEventListener("click", initGame);
+
+  // Start game on load
+  initGame();
+</script>
+</body>
+</html>

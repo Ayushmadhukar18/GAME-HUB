@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🎮 GameHub</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  :root {
+    --bg: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+    --card-bg: #1e293b;
+    --accent: #38bdf8;
+    --text: #e2e8f0;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  header {
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  h1 {
+    font-size: 3rem;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  p {
+    color: #94a3b8;
+    margin-bottom: 30px;
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    width: 90%;
+    max-width: 800px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    padding: 40px 0;
+    border-radius: 12px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 1.2rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.2s, background 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    background: #334155;
+    color: var(--accent);
+  }
+
+  footer {
+    margin-top: auto;
+    padding: 20px;
+    font-size: 0.9rem;
+    color: #64748b;
+  }
+
+  footer small {
+    display: block;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 GameHub</h1>
+  <p>Collection of fun mini browser games — pick one to play!</p>
+</header>
+
+<main>
+  <section class="games-grid">
+    <a class="card" href="games/tic-tac-toe/index.html">Tic Tac Toe</a>
+    <a class="card" href="games/hit-hamster/index.html">Hit Hamster</a>
+    <a class="card" href="games/Snake game/index.html">Snake</a>
+    <a class="card" href="games/Catch the object/index.html">Catch the Objects</a>
+    <a class="card" href="games/Reaction-time-tester/index.html">Reaction Time</a>
+    <a class="card" href="games/memory-flip/index.html">Memory flip</a>
+  </section>
+</main>
+
+<footer>
+  <small>Built by Ayush — Play, Learn, and Have Fun!</small>
+</footer>
+</body>
+</html>

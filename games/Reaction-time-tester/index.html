@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reaction Time Tester — GameHub</title>
+<style>
+  :root {
+    --bg-wait: #1e293b;
+    --bg-ready: #dc2626;
+    --bg-click: #16a34a;
+    --text-color: #f8fafc;
+  }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Inter", system-ui, sans-serif;
+    background: var(--bg-wait);
+    color: var(--text-color);
+    flex-direction: column;
+    transition: background 0.3s;
+  }
+
+  h1 {
+    font-size: 36px;
+    margin-bottom: 20px;
+  }
+
+  #game-box {
+    width: 300px;
+    height: 200px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #334155;
+    cursor: pointer;
+    font-size: 22px;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  #result {
+    margin-top: 20px;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  #restart {
+    margin-top: 15px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+  }
+
+  #restart:hover {
+    background: #1d4ed8;
+  }
+</style>
+</head>
+<body>
+  <h1>⚡ Reaction Time Tester ⚡</h1>
+  <div id="game-box">Click to Start</div>
+  <div id="result"></div>
+  <button id="restart">Play Again</button>
+
+<script>
+  const box = document.getElementById("game-box");
+  const result = document.getElementById("result");
+  const restartBtn = document.getElementById("restart");
+
+  let startTime, endTime, timer;
+  let gameState = "idle"; // idle | waiting | ready | done
+
+  function startGame() {
+    if (gameState !== "idle") return;
+    gameState = "waiting";
+    result.textContent = "";
+    restartBtn.style.display = "none";
+    box.textContent = "Wait for green...";
+    box.style.background = "var(--bg-ready)";
+    
+    // random delay before turn green
+    const delay = Math.random() * 3000 + 2000; // 2-5 seconds
+    timer = setTimeout(() => {
+      box.style.background = "var(--bg-click)";
+      box.textContent = "CLICK!";
+      startTime = Date.now();
+      gameState = "ready";
+    }, delay);
+  }
+
+  function handleClick() {
+    if (gameState === "waiting") {
+      clearTimeout(timer);
+      box.textContent = "Too soon! 😅";
+      box.style.background = "var(--bg-ready)";
+      gameState = "done";
+      restartBtn.style.display = "inline-block";
+    } 
+    else if (gameState === "ready") {
+      endTime = Date.now();
+      const reactionTime = endTime - startTime;
+      box.textContent = "✅ Good job!";
+      box.style.background = "var(--bg-wait)";
+      result.textContent = `Your reaction time: ${reactionTime} ms`;
+      gameState = "done";
+      restartBtn.style.display = "inline-block";
+    } 
+    else if (gameState === "idle") {
+      startGame();
+    }
+  }
+
+  restartBtn.addEventListener("click", () => {
+    box.textContent = "Click to Start";
+    box.style.background = "var(--bg-wait)";
+    result.textContent = "";
+    gameState = "idle";
+    restartBtn.style.display = "none";
+  });
+
+  box.addEventListener("click", handleClick);
+</script>
+</body>
+</html>
+
